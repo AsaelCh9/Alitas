@@ -5,7 +5,7 @@ from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth.models import User
 from django.contrib import messages
 from django.db.models import Sum
-from .models import Producto, Categoria, Pedido
+from .models import Producto, Categoria, Pedido, Carrito, ItemCarrito
 from .forms import ProductoForm, CategoriaForm
 
 # Función verificadora de rol Administrador (valida en servidor)
@@ -191,3 +191,104 @@ def eliminar_categoria(request, pk):
         messages.success(request, "Categoría eliminada correctamente.")
         return redirect('lista_categorias')
     return render(request, 'tienda/confirmar_eliminar.html', {'objeto': categoria, 'tipo': 'Categoría', 'url_cancelar': 'lista_categorias'})
+
+    # --- TIENDA Y CARRITO EN BASE DE DATOS (SPRINT 4) ---
+def inicio(request):
+    productos = Producto.objects.filter(disponible=True)
+    total_items = 0
+    if request.user.is_authenticated:
+        carrito, _ = Carrito.objects.get_or_create(usuario=request.user)
+        total_items = carrito.total_items
+    return render(request, 'tienda/index.html', {
+        'productos': productos,
+        'total_items': total_items
+    })
+
+@login_required(login_url='login')
+def agregar_carrito(request, producto_id):
+    # Solo permite agregar productos disponibles
+    producto = get_object_or_404(Producto, id=producto_id, disponible=True)
+    if producto.stock < 1:
+        messages.error(request, "Este producto no tiene existencias disponibles.")
+        return redirect('inicio')
+
+    carrito, _ = Carrito.objects.get_or_create(usuario=request.user)
+    item, creado = ItemCarrito.objects.get_or_create(
+        carrito=carrito,
+        producto=producto,
+        defaults={'cantidad': 1, 'precio_unitario': producto.precio}
+    )
+
+    if not creado:
+        if item.cantidad + 1 > producto.stock:
+            messages.warning(request, f"Solo hay {producto.stock} unidades disponibles de {producto.nombre}.")
+            return redirect('inicio')
+        item.cantidad += 1
+        item.precio_unitario = producto.precio
+        item.save()
+
+    messages.success(request, f"'{producto.nombre}' se agregó a tu carrito.")
+    return redirect('inicio')
+
+@login_required(login_url='login')
+def ver_carrito(request):
+    carrito, _ = Carrito.objects.get_or_create(usuario=request.user)
+    items = carrito.items.select_related('producto').all()
+    return render(request, 'tienda/carrito.html', {
+        'carrito': carrito,
+        'items': items,
+        'total_items': carrito.total_items
+    })
+
+@login_required(login_url='login')
+def actualizar_cantidad(request, item_id):
+    # Seguridad: filtra por carrito__usuario=request.user para que nadie edite el carrito de otro
+    item = get_object_or_404(ItemCarrito, id=item_id, carrito__usuario=request.user)
+    if request.method == 'POST':
+        accion = request.POST.get('accion')
+        if accion == 'sumar':
+            if item.cantidad + 1 <= item.producto.stock:
+                item.cantidad += 1
+                item.save()
+                messages.success(request, f"Cantidad de '{item.producto.nombre}' actualizada.")
+            else:
+                messages.warning(request, f"Stock máximo alcanzado ({item.producto.stock} disponibles).")
+        elif accion == 'restar':
+            if item.cantidad > 1:
+                item.cantidad -= 1
+                item.save()
+                messages.success(request, f"Cantidad de '{item.producto.nombre}' actualizada.")
+            else:
+                messages.warning(request, "La cantidad mínima es 1. Usa el botón eliminar si deseas quitarlo.")
+    return redirect('ver_carrito')
+
+@login_required(login_url='login')
+def eliminar_item_carrito(request, item_id):
+    # Seguridad: filtra por carrito__usuario=request.user
+    item = get_object_or_404(ItemCarrito, id=item_id, carrito__usuario=request.user)
+    if request.method == 'POST':
+        nombre = item.producto.nombre
+        item.delete()
+        messages.info(request, f"'{nombre}' fue eliminado de tu carrito.")
+    return redirect('ver_carrito')
+
+@login_required(login_url='login')
+def limpiar_carrito(request):
+    if request.method == 'POST':
+        carrito = get_object_or_404(Carrito, usuario=request.user)
+        carrito.items.all().delete()
+        messages.info(request, "Tu carrito ha sido vaciado.")
+    return redirect('ver_carrito')
+
+@login_required(login_url='login')
+def confirmar_pedido(request):
+    carrito = get_object_or_404(Carrito, usuario=request.user)
+    items = carrito.items.select_related('producto').all()
+    if not items:
+        messages.warning(request, "Tu carrito está vacío.")
+        return redirect('inicio')
+    for item in items:
+        Pedido.objects.create(usuario=request.user, producto=item.producto, cantidad=item.cantidad)
+    items.delete()
+    messages.success(request, "¡Pedido confirmado y registrado en la base de datos!")
+    return redirect('inicio')

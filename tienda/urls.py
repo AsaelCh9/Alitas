@@ -10,6 +10,11 @@ urlpatterns = [
     path('agregar/<int:producto_id>/', views.agregar_carrito, name='agregar_carrito'),
     path('carrito/', views.ver_carrito, name='ver_carrito'),
     path('confirmar/', views.confirmar_pedido, name='confirmar_pedido'),
+    path('carrito/', views.ver_carrito, name='ver_carrito'),
+    path('carrito/actualizar/<int:item_id>/', views.actualizar_cantidad, name='actualizar_cantidad'),
+    path('carrito/eliminar/<int:item_id>/', views.eliminar_item_carrito, name='eliminar_item_carrito'),
+    path('carrito/limpiar/', views.limpiar_carrito, name='limpiar_carrito'),
+    path('confirmar/', views.confirmar_pedido, name='confirmar_pedido'),
 
     # Panel administrativo
     path('panel/', views.dashboard, name='dashboard'),
