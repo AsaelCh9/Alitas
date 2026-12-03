@@ -15,10 +15,18 @@ class Producto(models.Model):
     categoria = models.ForeignKey(Categoria, on_delete=models.CASCADE, related_name='productos')
     imagen = models.ImageField(upload_to='productos/', blank=True, null=True)
     disponible = models.BooleanField(default=True)
-    stock = models.PositiveIntegerField(default=50)  # Existencias disponibles para validar
+    stock = models.PositiveIntegerField(default=20)  # Existencias disponibles para validar
+
+    @property
+    def esta_agotado(self):
+        return self.stock == 0 or not self.disponible
+
+    @property
+    def stock_bajo(self):
+        return 0 < self.stock <= 5
 
     def __str__(self):
-        return f"{self.nombre} - ${self.precio}"
+        return f"{self.nombre} - ${self.precio} (Stock: {self.stock})"
 
 class Pedido(models.Model):
     usuario = models.ForeignKey(User, on_delete=models.CASCADE)

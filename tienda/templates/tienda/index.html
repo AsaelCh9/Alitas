@@ -1,52 +1,101 @@
 {% extends 'tienda/base.html' %}
 
 {% block content %}
-<!-- Hero Minimalista -->
-<section class="mb-16 text-center max-w-xl mx-auto">
-    <p class="text-xs uppercase tracking-widest text-orange-600 font-semibold mb-3">Crujientes al momento</p>
-    <h1 class="text-4xl font-light tracking-tight text-stone-900 mb-4">
-        Alitas preparadas con ingredientes reales.
-    </h1>
-    <p class="text-stone-500 text-sm leading-relaxed">
-        Selecciona tu orden, elige tus salsas y recíbelas calientes en la puerta de tu casa.
-    </p>
+<section class="mb-8">
+    <h1 class="text-3xl font-light tracking-tight text-stone-900">Alitas frescas, sin complicaciones.</h1>
+    <p class="text-stone-500 text-sm mt-1">Busca tu sabor favorito o filtra por categoría.</p>
 </section>
 
+<!-- Barra de Búsqueda y Filtro por Categoría -->
+<form method="GET" action="{% url 'inicio' %}" class="bg-white border border-stone-200 rounded-2xl p-4 mb-8 flex flex-col sm:flex-row gap-3">
+    <input type="text" name="q" value="{{ busqueda }}" placeholder="Buscar alitas, boneless, salsas..."
+           class="flex-grow px-4 py-2.5 rounded-xl border border-stone-200 text-sm focus:outline-none focus:border-stone-900">
+
+    <select name="categoria" class="px-4 py-2.5 rounded-xl border border-stone-200 text-sm bg-white focus:outline-none focus:border-stone-900">
+        <option value="">Todas las categorías</option>
+        {% for cat in categorias %}
+            <option value="{{ cat.id }}" {% if categoria_seleccionada == cat.id %}selected{% endif %}>
+                {{ cat.nombre }}
+            </option>
+        {% endfor %}
+    </select>
+
+    <div class="flex gap-2">
+        <button type="submit" class="bg-stone-900 hover:bg-orange-600 text-white text-xs font-medium px-6 py-2.5 rounded-xl transition">
+            Filtrar
+        </button>
+        {% if busqueda or categoria_seleccionada %}
+            <a href="{% url 'inicio' %}" class="bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-medium px-4 py-2.5 rounded-xl flex items-center transition">
+                Limpiar
+            </a>
+        {% endif %}
+    </div>
+</form>
+
 <!-- Cuadrícula de Productos -->
-<section class="grid grid-cols-1 md:grid-cols-3 gap-8">
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
     {% for producto in productos %}
-    <article class="group bg-white border border-stone-200/80 rounded-2xl overflow-hidden flex flex-col justify-between hover:shadow-lg hover:shadow-stone-200/50 transition duration-300">
+    <div class="group bg-white border border-stone-200/80 rounded-2xl overflow-hidden flex flex-col justify-between transition hover:shadow-md">
         <div>
-            <!-- Contenedor de Imagen -->
-            <div class="aspect-[4/3] bg-stone-100 overflow-hidden">
+            <div class="aspect-square bg-stone-100 overflow-hidden relative">
                 {% if producto.imagen %}
                     <img src="{{ producto.imagen.url }}" alt="{{ producto.nombre }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
                 {% else %}
-                    <!-- Imagen por defecto si no se sube una desde el admin -->
-                    <img src="https://images.unsplash.com/photo-1567620832903-9fc6debc209f?auto=format&fit=crop&w=800&q=80" alt="{{ producto.nombre }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                    <img src="https://images.unsplash.com/photo-1567620832903-9fc6debc209f?auto=format&fit=crop&w=600&q=80" alt="{{ producto.nombre }}" class="w-full h-full object-cover">
+                {% endif %}
+
+                {% if producto.esta_agotado %}
+                    <span class="absolute top-3 right-3 bg-red-600 text-white text-[10px] font-semibold px-2.5 py-1 rounded-full uppercase">Agotado</span>
+                {% elif producto.stock_bajo %}
+                    <span class="absolute top-3 right-3 bg-amber-500 text-white text-[10px] font-semibold px-2.5 py-1 rounded-full">¡Últimas {{ producto.stock }}!</span>
                 {% endif %}
             </div>
-
-            <!-- Detalles -->
-            <div class="p-6">
-                <span class="text-[11px] uppercase tracking-wider text-stone-400">{{ producto.get_categoria_display }}</span>
-                <h2 class="text-lg font-medium text-stone-900 mt-1">{{ producto.nombre }}</h2>
-                <p class="text-stone-500 text-xs mt-2 leading-relaxed">{{ producto.descripcion }}</p>
+            
+            <div class="p-5">
+                <div class="flex justify-between items-center">
+                    <span class="text-[11px] uppercase tracking-widest text-orange-600 font-medium">{{ producto.categoria.nombre }}</span>
+                    <span class="text-[11px] text-stone-400">Stock: {{ producto.stock }}</span>
+                </div>
+                <h2 class="text-base font-medium mt-1 text-stone-900">{{ producto.nombre }}</h2>
+                <p class="text-stone-500 text-xs mt-1.5 leading-relaxed line-clamp-2">{{ producto.descripcion }}</p>
             </div>
         </div>
 
-        <!-- Precio y Botón -->
-        <div class="px-6 pb-6 pt-2 flex items-center justify-between border-t border-stone-100">
-            <span class="text-base font-semibold text-stone-900">${{ producto.precio }}</span>
-            <a href="{% url 'agregar_carrito' producto.id %}" class="text-xs font-medium bg-stone-100 hover:bg-stone-900 hover:text-white text-stone-900 px-4 py-2.5 rounded-xl transition">
-                + Agregar
-            </a>
+        <div class="px-5 pb-5 pt-2 flex items-center justify-between border-t border-stone-100">
+            <span class="text-lg font-semibold text-stone-900">${{ producto.precio }}</span>
+            {% if producto.esta_agotado %}
+                <span class="text-xs font-medium bg-stone-100 text-stone-400 px-4 py-2 rounded-xl cursor-not-allowed">Sin stock</span>
+            {% else %}
+                <a href="{% url 'agregar_carrito' producto.id %}" class="text-xs font-medium bg-stone-900 text-white px-4 py-2 rounded-xl hover:bg-orange-600 transition">
+                    + Agregar
+                </a>
+            {% endif %}
         </div>
-    </article>
+    </div>
     {% empty %}
-    <div class="col-span-3 text-center py-12 text-stone-400 text-sm">
-        Aún no hay productos cargados. Ingresa al panel de administración para agregar alitas.
+    <div class="col-span-full text-center py-16 bg-white border border-stone-200 rounded-2xl">
+        <p class="text-stone-500 text-sm mb-3">No se encontraron platillos con los filtros seleccionados.</p>
+        <a href="{% url 'inicio' %}" class="text-xs font-medium text-orange-600 hover:underline">Ver menú completo</a>
     </div>
     {% endfor %}
-</section>
+</div>
+
+<!-- Controles de Paginación conservando búsqueda y categoría -->
+{% if page_obj.has_other_pages %}
+<div class="mt-10 flex items-center justify-center gap-2 text-xs">
+    {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}&q={{ busqueda }}&categoria={{ categoria_seleccionada }}"
+           class="px-4 py-2 rounded-xl bg-white border border-stone-200 hover:bg-stone-100 transition">← Anterior</a>
+    {% endif %}
+
+    <span class="px-4 py-2 rounded-xl bg-stone-900 text-white font-medium">
+        Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}
+    </span>
+
+    {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}&q={{ busqueda }}&categoria={{ categoria_seleccionada }}"
+           class="px-4 py-2 rounded-xl bg-white border border-stone-200 hover:bg-stone-100 transition">Siguiente →</a>
+    {% endif %}
+</div>
+{% endif %}
 {% endblock %}

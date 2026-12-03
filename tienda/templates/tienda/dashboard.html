@@ -3,7 +3,7 @@
 {% block content %}
 <div class="mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
     <div>
-        <p class="text-xs uppercase tracking-widest text-orange-600 font-semibold">Panel de Control</p>
+        <p class="text-xs uppercase tracking-widest text-orange-600 font-semibold">Estadísticas en Tiempo Real</p>
         <h1 class="text-2xl font-light tracking-tight text-stone-900">Dashboard Administrativo</h1>
     </div>
     <div class="flex gap-3">
@@ -12,60 +12,107 @@
     </div>
 </div>
 
-<!-- Tarjetas de Indicadores (Conteo de Registros) -->
-<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+<!-- 6 Tarjetas Estadísticas Solicitadas -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
     <div class="bg-white border border-stone-200 rounded-2xl p-6">
-        <p class="text-xs text-stone-400 uppercase tracking-wider">Productos Registrados</p>
+        <p class="text-xs text-stone-400 uppercase tracking-wider">Total de Productos</p>
         <p class="text-3xl font-semibold text-stone-900 mt-2">{{ total_productos }}</p>
-        <a href="{% url 'lista_productos' %}" class="text-xs text-orange-600 mt-3 inline-block hover:underline">Ver tabla →</a>
+        <span class="text-xs text-stone-400 mt-2 inline-block">Registrados en catálogo</span>
     </div>
+
     <div class="bg-white border border-stone-200 rounded-2xl p-6">
-        <p class="text-xs text-stone-400 uppercase tracking-wider">Categorías</p>
+        <p class="text-xs text-stone-400 uppercase tracking-wider">Total de Categorías</p>
         <p class="text-3xl font-semibold text-stone-900 mt-2">{{ total_categorias }}</p>
-        <a href="{% url 'lista_categorias' %}" class="text-xs text-orange-600 mt-3 inline-block hover:underline">Ver tabla →</a>
+        <span class="text-xs text-stone-400 mt-2 inline-block">Clasificaciones activas</span>
     </div>
+
     <div class="bg-white border border-stone-200 rounded-2xl p-6">
-        <p class="text-xs text-stone-400 uppercase tracking-wider">Pedidos Realizados</p>
-        <p class="text-3xl font-semibold text-stone-900 mt-2">{{ total_pedidos }}</p>
-        <span class="text-xs text-stone-400 mt-3 inline-block">Órdenes totales</span>
+        <p class="text-xs text-stone-400 uppercase tracking-wider">Con Existencias Disponibles</p>
+        <p class="text-3xl font-semibold text-emerald-600 mt-2">{{ productos_con_stock }}</p>
+        <span class="text-xs text-stone-400 mt-2 inline-block">Listos para venta</span>
     </div>
+
     <div class="bg-white border border-stone-200 rounded-2xl p-6">
-        <p class="text-xs text-stone-400 uppercase tracking-wider">Usuarios del Sistema</p>
+        <p class="text-xs text-stone-400 uppercase tracking-wider">Stock Bajo o Agotado</p>
+        <p class="text-3xl font-semibold text-red-600 mt-2">{{ productos_stock_bajo }}</p>
+        <span class="text-xs text-stone-400 mt-2 inline-block">5 o menos unidades</span>
+    </div>
+
+    <div class="bg-white border border-stone-200 rounded-2xl p-6">
+        <p class="text-xs text-stone-400 uppercase tracking-wider">Usuarios Registrados</p>
         <p class="text-3xl font-semibold text-stone-900 mt-2">{{ total_usuarios }}</p>
-        <span class="text-xs text-stone-400 mt-3 inline-block">Admins y clientes</span>
+        <span class="text-xs text-stone-400 mt-2 inline-block">Clientes y administradores</span>
+    </div>
+
+    <div class="bg-white border border-stone-200 rounded-2xl p-6">
+        <p class="text-xs text-stone-400 uppercase tracking-wider">Total de Ventas Realizadas</p>
+        <p class="text-3xl font-semibold text-orange-600 mt-2">{{ total_ventas }}</p>
+        <span class="text-xs text-stone-500 mt-2 inline-block font-medium">Ingresos: ${{ ingresos_totales }}</span>
     </div>
 </div>
 
-<!-- Tabla de Últimos Pedidos -->
-<div class="bg-white border border-stone-200 rounded-2xl overflow-hidden">
-    <div class="px-6 py-4 border-b border-stone-100">
-        <h2 class="text-sm font-medium text-stone-900">Últimos Pedidos Registrados</h2>
+<!-- Tablas Responsivas: Productos con Stock Bajo y Últimas Ventas -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <div class="bg-white border border-stone-200 rounded-2xl overflow-hidden">
+        <div class="px-6 py-4 border-b border-stone-100">
+            <h2 class="text-sm font-medium text-stone-900">Alerta de Inventario (Stock ≤ 5)</h2>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+                <thead class="bg-stone-50 text-stone-500 uppercase">
+                    <tr>
+                        <th class="px-6 py-3">Producto</th>
+                        <th class="px-6 py-3">Stock</th>
+                        <th class="px-6 py-3 text-right">Acción</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-stone-100">
+                    {% for prod in productos_alerta %}
+                    <tr>
+                        <td class="px-6 py-3 font-medium">{{ prod.nombre }}</td>
+                        <td class="px-6 py-3">
+                            <span class="px-2 py-0.5 rounded-full font-semibold {% if prod.stock == 0 %}bg-red-50 text-red-600{% else %}bg-amber-50 text-amber-700{% endif %}">
+                                {{ prod.stock }} uds
+                            </span>
+                        </td>
+                        <td class="px-6 py-3 text-right">
+                            <a href="{% url 'editar_producto' prod.id %}" class="text-orange-600 hover:underline">Reabastecer</a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="3" class="px-6 py-8 text-center text-stone-400">Todo el inventario tiene stock suficiente.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
     </div>
-    <div class="overflow-x-auto">
-        <table class="w-full text-left text-xs">
-            <thead class="bg-stone-50 text-stone-500 uppercase">
-                <tr>
-                    <th class="px-6 py-3">ID</th>
-                    <th class="px-6 py-3">Cliente</th>
-                    <th class="px-6 py-3">Producto</th>
-                    <th class="px-6 py-3">Cantidad</th>
-                    <th class="px-6 py-3">Fecha</th>
-                </tr>
-            </thead>
-            <tbody class="divide-y divide-stone-100">
-                {% for pedido in ultimos_pedidos %}
-                <tr>
-                    <td class="px-6 py-4 font-medium">#{{ pedido.id }}</td>
-                    <td class="px-6 py-4">{{ pedido.usuario.username }}</td>
-                    <td class="px-6 py-4">{{ pedido.producto.nombre }}</td>
-                    <td class="px-6 py-4">{{ pedido.cantidad }}</td>
-                    <td class="px-6 py-4 text-stone-400">{{ pedido.fecha|date:"d/m/Y H:i" }}</td>
-                </tr>
-                {% empty %}
-                <tr><td colspan="5" class="px-6 py-8 text-center text-stone-400">No hay pedidos registrados aún.</td></tr>
-                {% endfor %}
-            </tbody>
-        </table>
+
+    <div class="bg-white border border-stone-200 rounded-2xl overflow-hidden">
+        <div class="px-6 py-4 border-b border-stone-100">
+            <h2 class="text-sm font-medium text-stone-900">Últimas Ventas Realizadas</h2>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+                <thead class="bg-stone-50 text-stone-500 uppercase">
+                    <tr>
+                        <th class="px-6 py-3">Cliente</th>
+                        <th class="px-6 py-3">Producto</th>
+                        <th class="px-6 py-3">Cant.</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-stone-100">
+                    {% for pedido in ultimos_pedidos %}
+                    <tr>
+                        <td class="px-6 py-3">{{ pedido.usuario.username }}</td>
+                        <td class="px-6 py-3 font-medium">{{ pedido.producto.nombre }}</td>
+                        <td class="px-6 py-3">{{ pedido.cantidad }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="3" class="px-6 py-8 text-center text-stone-400">Aún no hay ventas registradas.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
     </div>
 </div>
 {% endblock %}

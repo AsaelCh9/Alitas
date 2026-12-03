@@ -4,12 +4,28 @@
 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
     <div>
         <h1 class="text-2xl font-light tracking-tight text-stone-900">Gestión de Productos</h1>
-        <p class="text-xs text-stone-500">Crea, edita o elimina los platillos del catálogo.</p>
+        <p class="text-xs text-stone-500">Administra inventario, precios y disponibilidad.</p>
     </div>
     <a href="{% url 'crear_producto' %}" class="bg-stone-900 hover:bg-orange-600 text-white text-xs font-medium px-5 py-2.5 rounded-xl transition self-start">
         + Nuevo Producto
     </a>
 </div>
+
+<!-- Buscador y Filtro en Admin -->
+<form method="GET" class="bg-white border border-stone-200 rounded-2xl p-4 mb-6 flex flex-col sm:flex-row gap-3">
+    <input type="text" name="q" value="{{ busqueda }}" placeholder="Buscar producto por nombre..."
+           class="flex-grow px-4 py-2 rounded-xl border border-stone-200 text-xs focus:outline-none focus:border-stone-900">
+    <select name="categoria" class="px-4 py-2 rounded-xl border border-stone-200 text-xs bg-white">
+        <option value="">Todas las categorías</option>
+        {% for cat in categorias %}
+            <option value="{{ cat.id }}" {% if categoria_seleccionada == cat.id %}selected{% endif %}>{{ cat.nombre }}</option>
+        {% endfor %}
+    </select>
+    <button type="submit" class="bg-stone-900 text-white text-xs px-5 py-2 rounded-xl hover:bg-orange-600 transition">Filtrar</button>
+    {% if busqueda or categoria_seleccionada %}
+        <a href="{% url 'lista_productos' %}" class="bg-stone-100 text-stone-700 text-xs px-4 py-2 rounded-xl flex items-center">Limpiar</a>
+    {% endif %}
+</form>
 
 <div class="bg-white border border-stone-200 rounded-2xl overflow-hidden">
     <div class="overflow-x-auto">
@@ -20,7 +36,7 @@
                     <th class="px-6 py-3">Nombre</th>
                     <th class="px-6 py-3">Categoría</th>
                     <th class="px-6 py-3">Precio</th>
-                    <th class="px-6 py-3">Estado</th>
+                    <th class="px-6 py-3">Stock</th>
                     <th class="px-6 py-3 text-right">Acciones</th>
                 </tr>
             </thead>
@@ -31,18 +47,16 @@
                         {% if prod.imagen %}
                             <img src="{{ prod.imagen.url }}" class="w-10 h-10 rounded-lg object-cover">
                         {% else %}
-                            <div class="w-10 h-10 rounded-lg bg-stone-100 flex items-center justify-center text-stone-400">Sin foto</div>
+                            <div class="w-10 h-10 rounded-lg bg-stone-100 flex items-center justify-center text-stone-400">N/A</div>
                         {% endif %}
                     </td>
                     <td class="px-6 py-3 font-medium text-stone-900">{{ prod.nombre }}</td>
                     <td class="px-6 py-3 text-stone-500">{{ prod.categoria.nombre }}</td>
                     <td class="px-6 py-3 font-semibold">${{ prod.precio }}</td>
                     <td class="px-6 py-3">
-                        {% if prod.disponible %}
-                            <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">Activo</span>
-                        {% else %}
-                            <span class="px-2 py-0.5 rounded-full bg-stone-100 text-stone-500">Oculto</span>
-                        {% endif %}
+                        <span class="px-2 py-0.5 rounded-full font-medium {% if prod.stock == 0 %}bg-red-50 text-red-600{% elif prod.stock <= 5 %}bg-amber-50 text-amber-700{% else %}bg-emerald-50 text-emerald-700{% endif %}">
+                            {{ prod.stock }} uds
+                        </span>
                     </td>
                     <td class="px-6 py-3 text-right space-x-2">
                         <a href="{% url 'editar_producto' prod.id %}" class="inline-block bg-stone-100 hover:bg-stone-200 text-stone-800 px-3 py-1.5 rounded-lg font-medium transition">Editar</a>
@@ -50,10 +64,22 @@
                     </td>
                 </tr>
                 {% empty %}
-                <tr><td colspan="6" class="px-6 py-8 text-center text-stone-400">No hay productos registrados.</td></tr>
+                <tr><td colspan="6" class="px-6 py-8 text-center text-stone-400">No hay productos que coincidan.</td></tr>
                 {% endfor %}
             </tbody>
         </table>
     </div>
 </div>
+
+{% if page_obj.has_other_pages %}
+<div class="mt-6 flex items-center justify-center gap-2 text-xs">
+    {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}&q={{ busqueda }}&categoria={{ categoria_seleccionada }}" class="px-4 py-2 rounded-xl bg-white border border-stone-200">← Anterior</a>
+    {% endif %}
+    <span class="px-4 py-2 rounded-xl bg-stone-900 text-white">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}&q={{ busqueda }}&categoria={{ categoria_seleccionada }}" class="px-4 py-2 rounded-xl bg-white border border-stone-200">Siguiente →</a>
+    {% endif %}
+</div>
+{% endif %}
 {% endblock %}
