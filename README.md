@@ -1,32 +1,3 @@
-# 🍗 WINGS. — Sistema Web de Venta y Administración de Alitas
-
-Aplicación web desarrollada con **Django 5.2**, **SQLite** y **Tailwind CSS** bajo la metodología ágil **Scrum** (5 Sprints), que permite a los clientes explorar el menú con búsqueda y filtros, gestionar su carrito de compras persistente en base de datos y a los administradores controlar inventario, categorías y estadísticas en tiempo real.
-
----
-
-## 📋 Gestión Ágil del Proyecto (Scrum & GitHub Projects)
-
-* **Tablero Kanban:** Configurado con columnas `Todo`, `In Progress` y `Done`.
-* **Campos Personalizados en GitHub Projects:**
-  * `Sprint` (*Iteration* — duración de 5 días por iteración)
-  * `Estimación` (*Number* — puntos de historia)
-  * `Prioridad` (*Single select* — Alta, Media, Baja)
-  * `Estado` (*Status* — Todo, In Progress, Done)
-
-### 📌 Backlog de Actividades — Sprint 4 (Carrito Persistente en BD)
-
-| Actividad | Descripción Breve | Responsable | Prioridad | Estimación | Estado |
-| :--- | :--- | :--- | :---: | :---: | :---: |
-| **Modelos del carrito** | Creación de `Carrito` e `ItemCarrito` vinculados a `User` | Integrante 1 | Alta | 3 pts | Done |
-| **Agregar productos** | Botón en catálogo validando disponibilidad y stock | Integrante 1 | Alta | 3 pts | Done |
-| **Actualizar cantidades** | Incremento/decremento (`+`/`-`) validado en servidor | Integrante 2 | Media | 3 pts | Done |
-| **Eliminar artículos** | Eliminación individual con confirmación y recálculo | Integrante 2 | Media | 2 pts | Done |
-| **Cálculo de totales** | Propiedades `@property` en Django para subtotal y total | Integrante 3 | Alta | 3 pts | Done |
-| **Persistencia en BD** | Almacenamiento permanente en SQLite al cerrar sesión | Integrante 3 | Alta | 3 pts | Done |
-| **Seguridad por usuario** | Protección `@login_required`, CSRF y filtrado por usuario | Integrante 1 | Alta | 3 pts | Done |
-
----
-
 ## 📉 Gráficas Burndown (Insights & Seguimiento)
 
 ### 1. Gráfica Burndown — Sprint 4 (20 Puntos de Historia / 5 Días)
@@ -38,9 +9,60 @@ xychart-beta
     y-axis "Puntos de Historia Pendientes" 0 --> 20
     line "Trabajo Ideal" [20, 15, 10, 5, 0]
     line "Trabajo Real" [20, 17, 11, 4, 0]
+```
+
+### 2. Gráfica Burndown Global — Proyecto Completo (Sprints 1 al 5)
+
+```mermaid
 xychart-beta
     title "Burndown Chart Global - Proyecto WINGS. (86 Horas Totales)"
     x-axis ["Inicio", "Sprint 1", "Sprint 2", "Sprint 3", "Sprint 4", "Sprint 5"]
     y-axis "Horas de Desarrollo" 0 --> 86
     line "Horas Pendientes" [86, 61, 48, 24, 12, 0]
     line "Horas Hechas" [0, 25, 38, 62, 74, 86]
+```
+
+---
+
+## 🚀 Funcionalidades Implementadas por Sprint
+
+* **Sprint 1 — Arquitectura y Base de Datos:** Configuración de Django 5.2, repositorio GitHub, tablero Kanban y modelos relacionales (`Categoria`, `Producto`, `Pedido`).
+* **Sprint 2 — Autenticación y Catálogo:** Registro, inicio y cierre de sesión con protección de rutas e interfaz minimalista en Tailwind CSS.
+* **Sprint 3 — CRUD Administrativo y Roles:** Gestión completa de productos y categorías con control de acceso (`is_staff`) y panel inicial.
+* **Sprint 4 — Carrito de Compras Persistente:** Modelos `Carrito` e `ItemCarrito` en base de datos, actualización de cantidades, eliminación con confirmación, cálculo en servidor y aislamiento por usuario autenticado.
+* **Sprint 5 — Optimización, Búsqueda y Dashboard Estadístico:**
+  * Búsqueda por nombre/descripción combinada con filtro por categoría y botón de limpieza.
+  * Paginación conservando parámetros de búsqueda y filtro activos.
+  * Dashboard administrativo con 6 tarjetas estadísticas en tiempo real y alertas de inventario.
+  * Optimización ORM (`select_related`, `aggregate`, `Count`, `Sum`, `Q`, `F`) y capa auxiliar `services.py`.
+  * Validación estricta de stock y descuento automático de inventario mediante `@transaction.atomic`.
+
+---
+
+## 🛠️ Instalación y Ejecución Local
+
+```bash
+# 1. Clonar el repositorio
+git clone <URL_DE_TU_REPOSITORIO>
+cd Alitas
+
+# 2. Crear y activar entorno virtual
+python3 -m venv venv
+source venv/bin/activate  # En Windows: venv\Scripts\activate
+
+# 3. Instalar dependencias
+pip install django pillow
+
+# 4. Aplicar migraciones y ejecutar servidor
+python3 manage.py makemigrations
+python3 manage.py migrate
+python3 manage.py runserver
+```
+
+---
+
+## 👥 Integrantes del Equipo (Grupo 3DV)
+
+* **[Nombre del Integrante 1]**
+* **[Nombre del Integrante 2]**
+* **[Nombre del Integrante 3]**
