@@ -43,7 +43,7 @@ xychart-beta
 
 ```bash
 # 1. Clonar el repositorio
-git clone <URL_DE_TU_REPOSITORIO>
+git clone https://github.com/AsaelCh9/Alitas.git
 cd Alitas
 
 # 2. Crear y activar entorno virtual
@@ -63,6 +63,7 @@ python3 manage.py runserver
 
 ## 👥 Integrantes del Equipo (Grupo 3DV)
 
-* **[Nombre del Integrante 1]**
-* **[Nombre del Integrante 2]**
-* **[Nombre del Integrante 3]**
+* **[Asael Diaz Chavelas]**
+* **[Alexander Montenegro Gonzalez]**
+* **[Melanie Maite Dominguez Perez]**
+* **[Nicole Abigail Palomares Casillas]**
