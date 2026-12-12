@@ -26,7 +26,7 @@ SECRET_KEY = 'django-insecure-k4p)9p52cs0ggu9q*4wnl@&ptct-+8*sjvv+bhw6&@3(f76k=q
 DEBUG = True
 
 ALLOWED_HOSTS = ["alitas-production.up.railway.app"]
-
+CSRF_TRUSTED_ORIGINS = ["https://alitas-production.up.railway.app/"]
 
 # Application definition
 
